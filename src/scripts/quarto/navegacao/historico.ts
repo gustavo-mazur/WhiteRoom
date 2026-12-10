@@ -1,3 +1,4 @@
+import { ehRotaQuarto } from '../../rotas/caminho';
 import type { IdObra } from '../vitrines/medidas';
 import { emPassagem } from './interface';
 import type { NivelQuarto } from './tipos';
@@ -40,7 +41,7 @@ export function criarControladorHistorico(aoPop: (n: NivelQuarto, o: IdObra | nu
 		}
 	};
 
-	const ehHome = (): boolean => location.pathname === '/' || location.pathname === '/index.html';
+	const ehHome = (): boolean => ehRotaQuarto(location.pathname);
 	const onPop = (ev: PopStateEvent): void => {
 		if (paus || emPassagem() || !ehHome()) return;
 		volt = false;

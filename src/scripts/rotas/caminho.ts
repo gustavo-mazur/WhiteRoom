@@ -4,6 +4,21 @@ const RE_OBRA = /^\/obras\/([^/]+)\/$/;
 const RE_EXT = /\.[a-z0-9]+$/i;
 const PARAMS_ESP = ['debug', 'quarto', 'splash', 'vazio', 'futuras', 'medir', 'gate'];
 
+const BASE_BRUTA = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+export const BASE_URL = BASE_BRUTA ? `${BASE_BRUTA}/` : '/';
+
+export function comBase(caminho: string): string {
+	return `${BASE_URL}${caminho.replace(/^\/+/, '')}`;
+}
+
+export function semBase(pathname: string): string {
+	const s = (pathname || '/').replace(/\/+/g, '/');
+	if (!BASE_BRUTA) return s;
+	if (s === BASE_BRUTA || s === `${BASE_BRUTA}/`) return '/';
+	if (s.startsWith(`${BASE_BRUTA}/`)) return s.slice(BASE_BRUTA.length);
+	return s;
+}
+
 export const obterMain = (): HTMLElement | null =>
 	document.getElementById('wr-conteudo') ?? document.querySelector<HTMLElement>('main');
 
@@ -15,7 +30,7 @@ export const limparOpacidade = (el: HTMLElement | null): void => {
 
 export function normalizarCaminho(pathname: string): string {
 	if (!pathname) return '/';
-	const s = pathname.replace(/\/+/g, '/');
+	const s = semBase(pathname);
 	if (s === '/' || s === '/index.html') return '/';
 	return s.endsWith('.html') || s.endsWith('/') ? s : `${s}/`;
 }
@@ -32,7 +47,7 @@ export function extrairSlugObra(pathname: string): string | null {
 	}
 }
 
-export const urlParaObra = (id: IdObra): string => `/obras/${encodeURIComponent(id)}/`;
+export const urlParaObra = (id: IdObra): string => comBase(`/obras/${encodeURIComponent(id)}/`);
 
 export const mesmaOrigem = (url: URL): boolean => url.origin === location.origin;
 
@@ -40,6 +55,8 @@ export const ehEstadoInternoQuarto = (state: unknown): boolean =>
 	Boolean(state && typeof state === 'object' && (state as { wr?: unknown }).wr != null);
 
 export function ehCaminhoForaDoRoteador(pathname: string): boolean {
+	const bruto = (pathname || '/').replace(/\/+/g, '/');
+	if (BASE_BRUTA && bruto !== BASE_BRUTA && !bruto.startsWith(`${BASE_BRUTA}/`)) return true;
 	const s = normalizarCaminho(pathname);
 	if (s.startsWith('/prototipo-t1/')) return true;
 	return !s.endsWith('.html') && RE_EXT.test(s.replace(/\/$/, ''));

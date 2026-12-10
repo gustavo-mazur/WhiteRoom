@@ -1,5 +1,6 @@
 ---
 import type { ObraPublicada } from '../data/obras';
+import { comBase } from '../scripts/rotas/caminho';
 
 interface Props {
 	obra: ObraPublicada;
@@ -23,7 +24,7 @@ const { obra } = Astro.props;
 
 		<nav aria-label="Navegação da Exposição" class="mt-14 flex flex-wrap gap-4 border-t border-parede pt-8">
 			<a
-				href="/"
+				href={comBase('/')}
 				data-voltar-quarto="1"
 				class="inline-flex min-h-11 items-center border border-carbono px-5 py-2.5 text-sm font-semibold text-carbono no-underline hover:bg-carbono hover:text-papel"
 			>

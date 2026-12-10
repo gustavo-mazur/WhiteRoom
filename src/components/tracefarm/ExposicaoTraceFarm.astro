@@ -1,5 +1,6 @@
 ---
 import type { ObraPublicada } from '../../data/obras';
+import { comBase } from '../../scripts/rotas/caminho';
 
 interface Props {
 	obra: ObraPublicada;
@@ -22,7 +23,7 @@ const { obra } = Astro.props;
 		<div class="tf-header-inner">
 			<div class="tf-header-left">
 				<a
-					href="/"
+					href={comBase('/')}
 					data-voltar-quarto="1"
 					data-tf-voltar="1"
 					class="tf-back-pill"
@@ -693,7 +694,7 @@ const { obra } = Astro.props;
 						<span>Visitar tracefarm.com.br</span>
 						<span class="tf-cta-arrow" aria-hidden="true">↗</span>
 					</a>
-					<a class="tf-btn-outline tf-btn-light" href="/contato/">
+					<a class="tf-btn-outline tf-btn-light" href={comBase('/contato/')}>
 						<span>Falar com a WhiteRoom</span>
 						<span aria-hidden="true">→</span>
 					</a>
@@ -701,7 +702,7 @@ const { obra } = Astro.props;
 						<span>Próxima Obra: {obra.proximaNome}</span>
 						<span aria-hidden="true">→</span>
 					</a>
-					<a class="tf-btn-ghost" href="/" data-tf-voltar="1">
+					<a class="tf-btn-ghost" href={comBase('/')} data-tf-voltar="1">
 						<span aria-hidden="true">←</span>
 						<span>Voltar ao Quarto</span>
 					</a>

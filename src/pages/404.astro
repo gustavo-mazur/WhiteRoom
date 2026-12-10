@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { comBase } from '../scripts/rotas/caminho';
 ---
 
 <Base
@@ -20,7 +21,7 @@ import Base from '../layouts/Base.astro';
 
 			<nav aria-label="Retorno ao Quarto" class="mt-14 border-t border-parede pt-8">
 				<a
-					href="/"
+					href={comBase('/')}
 					data-voltar-quarto="1"
 					class="inline-flex min-h-11 items-center border border-carbono px-5 py-2.5 text-sm font-semibold text-carbono no-underline hover:bg-carbono hover:text-papel"
 				>

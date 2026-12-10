@@ -1,4 +1,5 @@
 import type { IdObra } from '../quarto/vitrines/medidas';
+import { comBase, normalizarCaminho } from '../rotas/caminho';
 import type { AlvoNavbarId, AlvoSala3D, PonteQuartoGlobal, SnapshotCameraQuarto } from './ponte-quarto';
 import type { FolhaMovelApi } from './folha-movel';
 
@@ -13,7 +14,7 @@ const Y_T = 0.5, Y_P = -0.5, DIA = '0,-4.5 4,0 0,4.5 -4,0', HYST_PX = 48;
 const MARG_Q = 0.04, JAN_MEIA = 0.22, PEN_SOL = 0.07;
 let init = false;
 
-const norm = (p: string) => (p || '/').replace(/\/(index\.html)?$/, '/');
+const norm = normalizarCaminho;
 const cl = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const f1 = (n: number) => n.toFixed(1), f6 = (n: number) => n.toFixed(6);
 const fmt = (s: Sg) => `M${f1(s[0][0])},${f1(s[0][1])}L${f1(s[1][0])},${f1(s[1][1])}`;
@@ -260,8 +261,12 @@ export function iniciarNavbar(): void {
 
 	const syncAria = (p: string) => {
 		const at = norm(p);
-		for (const a of hdr.querySelectorAll<HTMLAnchorElement>('a[href]'))
-			norm(a.getAttribute('href') || '') === at ? sa(a, 'aria-current', 'page') : a.removeAttribute('aria-current');
+		for (const a of hdr.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+			const h = a.getAttribute('href') || '';
+			!h.includes('?') && !h.includes('#') && norm(h) === at
+				? sa(a, 'aria-current', 'page')
+				: a.removeAttribute('aria-current');
+		}
 	};
 
 	const visIts = () => (isMob() ? obrasIts : its.filter((a) => a.dataset.vis !== '0'));
@@ -564,7 +569,7 @@ export function iniciarNavbar(): void {
 			if (id === 'porta') { if (!(ev as MouseEvent).detail) fc(document.querySelector<HTMLElement>('main [data-porta-contato-link]')); else lC.blur(); }
 		} else if (r?.navegarPara && href) {
 			ev.preventDefault();
-			if (!emQ && id !== 'porta' && window.__wrSplashEstado?.motivoFallback !== 'sem-webgl') { pg.p = id; r.navegarPara('/'); }
+			if (!emQ && id !== 'porta' && window.__wrSplashEstado?.motivoFallback !== 'sem-webgl') { pg.p = id; r.navegarPara(comBase('/')); }
 			else r.navegarPara(href);
 		}
 	};
