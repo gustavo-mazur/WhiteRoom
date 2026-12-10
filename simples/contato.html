@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro" data-crt="on">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Contato e Time :: WhiteRoom Software House</title>
+	<meta name="description" content="Fale com a WhiteRoom Software House e conheça o time por trás de TraceFarm, Clipes, PDE Solver Studio e SETAC² 2026." />
+	<script>
+		(function () {
+			var root = document.documentElement;
+			var params = new URLSearchParams(location.search);
+			try {
+				var qt = params.get('tema');
+				var t = (qt === 'claro' || qt === 'escuro') ? qt : localStorage.getItem('wr_terminal_tema');
+				root.setAttribute('data-tema', t === 'claro' ? 'claro' : 'escuro');
+			} catch (e) { root.setAttribute('data-tema', 'escuro'); }
+			var crt = 'on';
+			try {
+				var qc = params.get('crt');
+				if (qc === 'off' || (qc !== 'on' && localStorage.getItem('wr_terminal_crt') === 'off')) crt = 'off';
+			} catch (e) {}
+			root.dataset.crt = crt;
+			try {
+				var qb = params.get('boot');
+				var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				var seen = sessionStorage.getItem('wr_terminal_boot') === '1';
+				if (!reduced && qb !== '0' && (qb === '1' || !seen)) {
+					root.dataset.boot = 'run';
+					sessionStorage.setItem('wr_terminal_boot', '1');
+				}
+			} catch (e) {}
+		})();
+	</script>
+	<style>
+		/* Paleta ANSI contida de 5 cores + tons neutros */
+		:root,
+		html[data-tema='escuro'] {
+			--bg: #0b0b08;
+			--bg-tube: #171711;
+			--bg-edge: #040403;
+			--fg: #e8e6dc;         /* ANSI 1: creme */
+			--fg-strong: #ffffff;
+			--muted: #929084;
+			--dim: #5e5c52;
+			--accent: #ffe100;     /* ANSI 2: amarelo */
+			--accent-hover: #fff48a;
+			--amber-shadow: #6e5c0a;
+			--ansi-ok: #6be585;    /* ANSI 3: verde fósforo */
+			--ansi-cyan: #68d8f0;  /* ANSI 4: ciano */
+			--ansi-err: #ff6b6b;   /* ANSI 5: coral */
+			--g0: #fffbe0; --g1: #fff280; --g2: #ffe100;
+			--g3: #f5cd00; --g4: #ddb000; --g5: #b88e00;
+			--p1: #25241e; --p2: #444239; --p3: #6c695d; --p4: #999687;
+			--p5: #cbc8b9; --p6: #f2efe3; --p7: #5496a8; --p8: #ffe100;
+			color-scheme: dark;
+		}
+
+		html[data-tema='claro'] {
+			--bg: #f6f5ef;
+			--bg-tube: #fbfaf4;
+			--bg-edge: #eae8dc;
+			--fg: #1b1b18;
+			--fg-strong: #0a0a08;
+			--muted: #59584f;
+			--dim: #8a887d;
+			--accent: #6e5200;
+			--accent-hover: #0a0a08;
+			--amber-shadow: #b5a676;
+			--ansi-ok: #1a6b36;
+			--ansi-cyan: #0e5f78;
+			--ansi-err: #a82828;
+			--g0: #3a2b00; --g1: #4f3b00; --g2: #6e5200;
+			--g3: #7d5d00; --g4: #5c4400; --g5: #3f2e00;
+			--p1: #dcd9cb; --p2: #bcb8a8; --p3: #928e7e; --p4: #686457;
+			--p5: #3f3d34; --p6: #181713; --p7: #1d6579; --p8: #6e5200;
+			color-scheme: light;
+		}
+
+		*, *::before, *::after { box-sizing: border-box; }
+
+		html {
+			background: var(--bg-edge);
+			color: var(--fg);
+			font-family: 'Cascadia Mono', 'SFMono-Regular', ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+			font-size: 13.5px;
+			line-height: 1.5;
+			font-variant-ligatures: none;
+			font-feature-settings: "liga" 0, "calt" 0;
+			-webkit-text-size-adjust: 100%;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100svh;
+			display: flex;
+			flex-direction: column;
+			background: radial-gradient(ellipse at 50% 28%, var(--bg-tube) 0%, var(--bg) 56%, var(--bg-edge) 100%);
+			color: var(--fg);
+			overflow-x: clip;
+		}
+		html[data-crt='off'] body { background: var(--bg); }
+
+		/* ====== FILTRO CRT MÉDIA (Trinitron equilibrado, sem mix-blend-mode: multiply) ====== */
+		.crt-layer, .crt-noise, .crt-sweep {
+			position: fixed;
+			inset: 0;
+			pointer-events: none;
+		}
+		.crt-layer { z-index: 200; }
+		.crt-layer::before, .crt-layer::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+		}
+		/* Scanlines 3px + Aperture Grille RGB */
+		.crt-layer::before {
+			background:
+				repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.28) 2px 3px),
+				repeating-linear-gradient(to right, rgba(255, 35, 35, 0.055) 0 1px, rgba(45, 255, 95, 0.032) 1px 2px, rgba(50, 145, 255, 0.055) 2px 3px);
+		}
+		/* Reflexo convexo de vidro + vinheta real de tubo */
+		.crt-layer::after {
+			background:
+				linear-gradient(135deg, rgba(255, 255, 230, 0.05) 0%, rgba(255, 255, 230, 0.01) 24%, transparent 46%),
+				radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.54) 100%);
+			box-shadow: inset 0 0 95px rgba(0, 0, 0, 0.76);
+		}
+		/* Grão analógico SVG inline (~280 B, estático) */
+		.crt-noise {
+			z-index: 201;
+			opacity: 0.038;
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+			background-size: 140px 140px;
+		}
+		/* Feixe de varredura lento GPU (zero flicker) */
+		.crt-sweep {
+			bottom: auto;
+			top: -16vh;
+			height: 16vh;
+			z-index: 202;
+			background: linear-gradient(to bottom, transparent, rgba(255, 225, 0, 0.028) 50%, transparent);
+			animation: crt-sweep 8.5s linear infinite;
+		}
+		@keyframes crt-sweep {
+			0% { transform: translateY(0); }
+			100% { transform: translateY(134vh); }
+		}
+
+		/* Brilho de fósforo e aberração cromática seletiva (apenas tema escuro + CRT ligado) */
+		html[data-tema='escuro'][data-crt='on'] main {
+			text-shadow: 0 0 4px rgba(232, 230, 220, 0.16);
+		}
+		html[data-tema='escuro'][data-crt='on'] .ascii-logo,
+		html[data-tema='escuro'][data-crt='on'] h1.page-title {
+			text-shadow:
+				0 0 9px rgba(255, 225, 0, 0.34),
+				-0.55px 0 0 rgba(255, 55, 55, 0.36),
+				0.55px 0 0 rgba(60, 185, 255, 0.36);
+		}
+		html[data-tema='escuro'][data-crt='on'] .c-ok { text-shadow: 0 0 7px rgba(107, 229, 133, 0.40); }
+		html[data-tema='escuro'][data-crt='on'] .c-cyan { text-shadow: 0 0 7px rgba(104, 216, 240, 0.35); }
+		html[data-tema='escuro'][data-crt='on'] .c-err { text-shadow: 0 0 6px rgba(255, 107, 107, 0.32); }
+
+		/* CRT adaptado para tema claro (sutil, sem escurecer papel) */
+		html[data-tema='claro'] .crt-layer::before {
+			background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.055) 2px 3px);
+		}
+		html[data-tema='claro'] .crt-layer::after {
+			background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.12) 100%);
+			box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.10);
+		}
+		html[data-tema='claro'] .crt-noise { opacity: 0.025; }
+		html[data-tema='claro'] .crt-sweep { display: none; }
+
+		html[data-crt='off'] .crt-layer,
+		html[data-crt='off'] .crt-noise,
+		html[data-crt='off'] .crt-sweep { display: none; }
+
+		@media (max-width: 640px), (pointer: coarse) {
+			.crt-layer::before {
+				background:
+					repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.20) 2px 3px),
+					repeating-linear-gradient(to right, rgba(255, 35, 35, 0.03) 0 1px, rgba(45, 255, 95, 0.02) 1px 2px, rgba(50, 145, 255, 0.03) 2px 3px);
+			}
+			.crt-layer::after { box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.62); }
+		}
+		@media (forced-colors: active) { .crt-layer, .crt-noise, .crt-sweep { display: none; } }
+		@media print { .crt-layer, .crt-noise, .crt-sweep, .boot-seq { display: none !important; } }
+
+		/* ====== BOOT SEQUENCE CURTA (<= 0,88 s, pulada sem JS / reduced-motion / visitas seguintes) ====== */
+		.boot-seq { display: none; }
+		html[data-boot='run'] .boot-seq {
+			display: flex;
+			position: fixed;
+			inset: 0;
+			z-index: 190;
+			background: var(--bg);
+			align-items: flex-start;
+			justify-content: center;
+			padding: 3em 2ch;
+			animation: boot-fade 0.88s ease forwards;
+		}
+		.boot-inner {
+			max-width: 78ch;
+			width: 100%;
+			display: flex;
+			flex-direction: column;
+			gap: 0.25em;
+		}
+		.boot-line {
+			margin: 0;
+			opacity: 0;
+			animation: boot-in 0.06s steps(1, end) forwards;
+		}
+		.boot-line:nth-child(1) { animation-delay: 0.02s; }
+		.boot-line:nth-child(2) { animation-delay: 0.14s; }
+		.boot-line:nth-child(3) { animation-delay: 0.26s; }
+		.boot-line:nth-child(4) { animation-delay: 0.38s; }
+		.boot-line:nth-child(5) { animation-delay: 0.50s; }
+		.boot-line:nth-child(6) { animation-delay: 0.62s; }
+		@keyframes boot-in { to { opacity: 1; } }
+		@keyframes boot-fade {
+			0%, 82% { opacity: 1; }
+			100% { opacity: 0; }
+		}
+		html[data-boot='power'] main {
+			animation: crt-poweron 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+		}
+		@keyframes crt-poweron {
+			0% { transform: scaleY(0.96); filter: brightness(1.45); opacity: 0.7; }
+			100% { transform: scaleY(1); filter: brightness(1); opacity: 1; }
+		}
+
+		.sr-only {
+			position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+			overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+		}
+		.skip-link {
+			position: fixed; top: -100px; left: 2ch; z-index: 204;
+			background: var(--bg); color: var(--accent); padding: 0 1ch;
+			font-weight: 700; text-decoration: underline;
+		}
+		.skip-link:focus { top: 1em; }
+		:focus-visible { outline: 1px dashed var(--accent); outline-offset: 2px; }
+
+		main {
+			max-width: 78ch;
+			width: 100%;
+			flex: 1;
+			margin: 0 auto;
+			padding: 2.6em 2ch 2.8em;
+			display: flex;
+			flex-direction: column;
+			gap: 2.15em;
+		}
+
+		/* Classes utilitárias da paleta ANSI de 5 cores */
+		.c-ok { color: var(--ansi-ok); font-weight: 700; }
+		.c-cyan { color: var(--ansi-cyan); }
+		.c-err { color: var(--ansi-err); }
+		.c-acc { color: var(--accent); font-weight: 700; }
+		.c-dim { color: var(--dim); }
+		.c-mut { color: var(--muted); }
+
+		header.site-header { display: flex; flex-direction: column; gap: 1.1em; }
+		.tty-meta {
+			display: flex; justify-content: space-between; gap: 2ch;
+			color: var(--dim); text-transform: uppercase;
+		}
+
+		/* Logo 01 ANSI Shadow (desktop 6x75 + mobile 12x38 empilhado) */
+		.logo-link { display: block; text-decoration: none; color: var(--accent); }
+		.ascii-logo {
+			margin: 0; font-family: inherit; white-space: pre; overflow: hidden;
+			line-height: 1.08;
+		}
+		.logo-desk { font-size: min(13.5px, calc((100vw - 32px) / 46)); }
+		.logo-mob { display: none; font-size: min(12.5px, calc((100vw - 26px) / 24)); }
+		.grad-l0 { color: var(--g0); } .grad-l1 { color: var(--g1); }
+		.grad-l2 { color: var(--g2); } .grad-l3 { color: var(--g3); }
+		.grad-l4 { color: var(--g4); } .grad-l5 { color: var(--g5); }
+		.sh { color: var(--amber-shadow); text-shadow: none !important; }
+
+		.ch-rule-line {
+			color: var(--dim); white-space: nowrap; overflow: hidden;
+			user-select: none; line-height: 1.2;
+		}
+
+		nav.site-nav {
+			display: flex; flex-wrap: wrap; align-items: baseline;
+			gap: 0.25em 2ch; text-transform: uppercase;
+		}
+		nav.site-nav a, .inline-link {
+			color: var(--accent); text-decoration: underline;
+			text-underline-offset: 3px; text-decoration-thickness: 1px;
+		}
+		nav.site-nav a:hover, .inline-link:hover { color: var(--accent-hover); }
+		nav.site-nav [aria-current='page'] {
+			color: var(--fg-strong); font-weight: 700; text-decoration: none;
+		}
+
+		.intro-block { display: flex; flex-direction: column; gap: 0.45em; }
+		.session-cmd { margin: 0; color: var(--muted); }
+		.session-cmd .ps1 { color: var(--accent); font-weight: 700; }
+		h1.page-title {
+			margin: 0; font-size: inherit; font-weight: 700;
+			text-transform: uppercase; color: var(--fg-strong);
+		}
+		h1.page-title .sep { color: var(--accent); }
+		.headline { margin: 0; font-weight: 700; color: var(--fg-strong); text-transform: uppercase; }
+		.comment-line { margin: 0; color: var(--muted); min-height: 1.5em; }
+
+		.cursor { display: inline; color: var(--accent); animation: blink 1.05s steps(1, end) infinite; }
+		@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+		section { display: flex; flex-direction: column; gap: 0.9em; }
+
+		.section-head {
+			margin: 0; display: flex; align-items: baseline; gap: 1ch;
+			font-size: inherit; font-weight: 700; text-transform: uppercase; color: var(--dim);
+		}
+		.section-head .head-pre { flex-shrink: 0; user-select: none; }
+		.section-head .head-label { white-space: nowrap; color: var(--accent); }
+		.section-head .head-rule { flex: 1; overflow: hidden; white-space: nowrap; min-width: 2ch; user-select: none; }
+		.section-head .cmd-hint { font-weight: 400; color: var(--ansi-cyan); text-transform: none; white-space: nowrap; flex-shrink: 0; }
+
+		dl.kv { margin: 0; display: flex; flex-direction: column; gap: 0.25em; }
+		.kv-row { display: grid; grid-template-columns: 16ch 1fr; gap: 0 1ch; align-items: baseline; }
+		.kv-row dt {
+			display: flex; align-items: baseline; gap: 0.6ch;
+			color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden;
+		}
+		.kv-row dt::after { content: '................................'; color: var(--dim); overflow: hidden; user-select: none; }
+		.kv-row dd { margin: 0; color: var(--fg); }
+
+		.prose { margin: 0; color: var(--fg); }
+		.prose-muted { margin: 0; color: var(--muted); }
+		.draft-mark { color: var(--muted); }
+		.highlight-mark { color: var(--ansi-ok); font-weight: 700; text-transform: uppercase; }
+
+		/* Barras de progresso em blocos (█ ▓ ▒ ░) */
+		.meter-list { display: flex; flex-direction: column; gap: 0.3em; }
+		.meter-row { display: grid; grid-template-columns: 16ch auto 1fr; gap: 0 1.2ch; align-items: baseline; }
+		.meter-label { color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+		.meter-bar { white-space: nowrap; letter-spacing: 0; }
+		.bar-on { color: var(--accent); }
+		.bar-ok { color: var(--ansi-ok); }
+		.bar-off { color: var(--dim); }
+		.meter-val { color: var(--fg); white-space: nowrap; }
+
+		/* Capacidades e Tags ANSI */
+		ul.cap-list, ul.disc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.3em; }
+		.cap-title, .disc-item h3 { margin: 0 0 0.2em; font-size: inherit; font-weight: 700; text-transform: uppercase; color: var(--fg-strong); }
+		.cap-title .bullet, .disc-item .bullet { color: var(--accent); margin-right: 1ch; }
+		.cap-body, .disc-body { padding-left: 2ch; display: flex; flex-direction: column; gap: 0.35em; }
+		.tags { display: flex; flex-wrap: wrap; gap: 0 2ch; text-transform: uppercase; color: var(--ansi-cyan); }
+		.tag { white-space: nowrap; }
+
+		/* Obras + Prévias em Braille Atkinson */
+		ul.obra-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25em; }
+		.obra-item { display: flex; flex-direction: column; gap: 0.35em; }
+		.obra-row { display: grid; grid-template-columns: 11ch 19ch 1fr; gap: 0 1ch; align-items: baseline; }
+		.obra-perm { color: var(--dim); white-space: nowrap; }
+		.obra-name { font-weight: 700; text-transform: uppercase; color: var(--fg-strong); }
+		a.obra-name { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+		a.obra-name:hover { color: var(--accent-hover); }
+		.obra-meta { color: var(--muted); text-transform: uppercase; }
+		.obra-desc { margin: 0; padding-left: 2ch; color: var(--fg); }
+		.obra-desc .branch { color: var(--dim); margin-right: 1ch; user-select: none; }
+
+		.vitrine-link {
+			display: flex; flex-direction: column; align-items: center; gap: 0.55em;
+			text-decoration: none; color: inherit; padding: 0.25em 0;
+		}
+		.vitrine-link:hover .vitrine-cta { color: var(--accent-hover); }
+		.vitrine-link:hover .vitrine-art { filter: brightness(1.07); }
+		.vitrine-cta {
+			color: var(--accent); font-weight: 700; text-transform: uppercase;
+			text-decoration: underline; text-underline-offset: 3px;
+		}
+		.art-stage {
+			display: flex; justify-content: center; width: 100%; overflow: hidden;
+			padding: 0.2em 0;
+		}
+		.vitrine-art {
+			margin: 0; font-family: inherit; white-space: pre; overflow: hidden;
+			line-height: 1.0; letter-spacing: 0; user-select: none;
+		}
+		.art-desk { font-size: min(9.6px, calc((100vw - 88px) / 58)); }
+		.art-mob { display: none; font-size: min(10.5px, calc((100vw - 68px) / 31)); }
+		.f1 { color: var(--p1); } .f2 { color: var(--p2); } .f3 { color: var(--p3); } .f4 { color: var(--p4); }
+		.f5 { color: var(--p5); } .f6 { color: var(--p6); } .f7 { color: var(--p7); } .f8 { color: var(--p8); }
+		.b1 { background: var(--p1); } .b2 { background: var(--p2); } .b3 { background: var(--p3); } .b4 { background: var(--p4); }
+		.b5 { background: var(--p5); } .b6 { background: var(--p6); } .b7 { background: var(--p7); } .b8 { background: var(--p8); }
+		.obra-specs { margin: 0; padding-left: 2ch; display: flex; flex-direction: column; gap: 0.2em; }
+		.obra-spec { margin: 0; color: var(--fg); }
+		.obra-spec .k { color: var(--muted); text-transform: uppercase; }
+		.obra-spec .branch { color: var(--dim); margin-right: 1ch; user-select: none; }
+
+		/* Tabela semântica em Box-Drawing (zero bordas CSS, 100% caracteres) */
+		table.ascii-table {
+			display: flex; flex-direction: column; width: 100%; border-collapse: collapse;
+		}
+		table.ascii-table thead, table.ascii-table tbody { display: contents; }
+		table.ascii-table tr {
+			display: grid;
+			grid-template-columns: 1.45fr 0.95fr 0.85fr 1.15fr;
+			align-items: stretch;
+		}
+		table.ascii-table.cols-3 tr { grid-template-columns: 1.4fr 1.0fr 1.25fr; }
+		table.ascii-table th, table.ascii-table td {
+			position: relative; padding: 0.2em 1.2ch; text-align: left;
+			font-weight: 400; min-width: 0; overflow-wrap: anywhere;
+		}
+		table.ascii-table th { color: var(--accent); font-weight: 700; text-transform: uppercase; }
+		table.ascii-table tr:not(.t-rule) th::before,
+		table.ascii-table tr:not(.t-rule) td::before,
+		table.ascii-table tr:not(.t-rule) th:last-child::after,
+		table.ascii-table tr:not(.t-rule) td:last-child::after {
+			content: "│\A│\A│\A│\A│\A│"; position: absolute; top: 0; bottom: 0; width: 1ch;
+			white-space: pre; line-height: 1; overflow: hidden; color: var(--dim);
+			user-select: none; pointer-events: none;
+		}
+		table.ascii-table tr:not(.t-rule) th::before,
+		table.ascii-table tr:not(.t-rule) td::before { left: 0; }
+		table.ascii-table tr:not(.t-rule) th:last-child::after,
+		table.ascii-table tr:not(.t-rule) td:last-child::after { right: 0; }
+		table.ascii-table tr.t-rule td {
+			padding: 0; color: var(--dim); white-space: nowrap; overflow: hidden;
+			line-height: 1; user-select: none; display: flex;
+		}
+		.t-fill { flex: 1; overflow: hidden; min-width: 1ch; }
+
+		/* Caixa desenhada 100% com caracteres box-drawing (┌─┐ │ └─┘ e ╔═╗ ║ ╚═╝) */
+		.ascii-box { display: flex; flex-direction: column; }
+		.box-top, .box-bot {
+			display: flex; align-items: baseline; color: var(--dim);
+			white-space: nowrap; overflow: hidden; user-select: none; line-height: 1;
+		}
+		.box-title { color: var(--accent); font-weight: 700; text-transform: uppercase; white-space: pre; flex-shrink: 0; }
+		.box-fill { flex: 1; overflow: hidden; min-width: 1ch; }
+		.box-body {
+			position: relative; padding: 0.65em 2ch;
+			display: flex; flex-direction: column; gap: 0.65em;
+		}
+		.box-body::before, .box-body::after {
+			content: "│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│";
+			position: absolute; top: 0; bottom: 0; width: 1ch; white-space: pre;
+			color: var(--dim); line-height: 1; overflow: hidden; user-select: none; pointer-events: none;
+		}
+		.box-body::before { left: 0; }
+		.box-body::after { right: 0; }
+
+		.ascii-box-double .box-top, .ascii-box-double .box-bot, .ascii-box-double .box-title { color: var(--ansi-ok); }
+		.ascii-box-double .box-body::before, .ascii-box-double .box-body::after {
+			content: "║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║\A║";
+			color: var(--ansi-ok);
+		}
+		.future-kicker { color: var(--ansi-ok); text-transform: uppercase; }
+		.future-heading { margin: 0; font-size: inherit; text-transform: uppercase; color: var(--fg-strong); }
+
+		/* Etapas, Swatches, Cortes, FAQ e Listas em árvore */
+		ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.85em; }
+		.step-item { display: grid; grid-template-columns: 5ch 1fr; gap: 0 1ch; align-items: baseline; }
+		.step-num { color: var(--accent); font-weight: 700; white-space: nowrap; }
+		.step-item h3 { margin: 0 0 0.15em; font-size: inherit; font-weight: 700; text-transform: uppercase; color: var(--fg-strong); }
+		.step-item p { margin: 0; color: var(--fg); }
+
+		.swatches { display: flex; flex-wrap: wrap; gap: 0.15em 2ch; color: var(--muted); }
+		.swatch { white-space: nowrap; }
+		.cuts { display: flex; flex-direction: column; gap: 0.2em; color: var(--muted); }
+		.cuts s { color: var(--dim); }
+
+		.faq-list { display: flex; flex-direction: column; gap: 0.75em; }
+		details.faq-item summary { cursor: pointer; font-weight: 700; color: var(--fg-strong); list-style: none; }
+		details.faq-item summary::-webkit-details-marker { display: none; }
+		details.faq-item summary::before { content: '[+] '; color: var(--accent); }
+		details.faq-item[open] summary::before { content: '[-] '; color: var(--ansi-ok); }
+		details.faq-item p { margin: 0.35em 0 0; padding-left: 4ch; color: var(--fg); }
+		details.faq-item p .faq-pipe { color: var(--dim); margin-right: 1ch; user-select: none; }
+		details.obra-more { padding-left: 2ch; }
+		details.obra-more summary { cursor: pointer; color: var(--ansi-cyan); list-style: none; }
+		details.obra-more summary::-webkit-details-marker { display: none; }
+		details.obra-more summary::before { content: '[+] '; color: var(--accent); }
+		details.obra-more[open] summary::before { content: '[-] '; color: var(--ansi-ok); }
+
+		ul.plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7em; }
+		.plain-list li { padding-left: 3ch; position: relative; }
+		.plain-list li::before { content: '├─'; position: absolute; left: 0; color: var(--dim); }
+		.plain-list li:last-child::before { content: '└─'; }
+
+		.action-row { display: flex; flex-wrap: wrap; gap: 0.4em 2ch; text-transform: uppercase; }
+		.cta-link { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+		.cta-link:hover { color: var(--accent-hover); }
+
+		/* Prompt interativo (zero bordas CSS) */
+		.prompt-form { display: flex; align-items: baseline; gap: 1ch; flex-wrap: wrap; }
+		.prompt-prefix { color: var(--accent); font-weight: 700; white-space: nowrap; }
+		.prompt-input-wrap { display: inline-flex; align-items: baseline; flex: 1; min-width: 18ch; }
+		.prompt-input {
+			appearance: none; border: 0; background: transparent; color: var(--fg-strong);
+			font: inherit; padding: 0; margin: 0; width: 100%; min-width: 12ch; caret-color: var(--accent);
+		}
+		.prompt-input:focus { outline: none; }
+		.prompt-input::placeholder { color: var(--dim); opacity: 1; }
+		.cmd-shortcuts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25em 1.5ch; color: var(--muted); }
+		.cmd-btn {
+			appearance: none; border: 0; background: transparent; color: var(--ansi-cyan);
+			font: inherit; padding: 0; cursor: pointer;
+		}
+		.cmd-btn:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+		.term-output { margin: 0; white-space: pre-wrap; word-break: break-word; color: var(--fg); }
+		.term-output.is-err { color: var(--ansi-err); }
+		.term-output:empty { display: none; }
+
+		/* Rodapé e Barra de status fixa inferior em texto puro */
+		footer.site-footer { display: flex; flex-direction: column; gap: 0.65em; color: var(--muted); }
+		.footer-links { display: flex; flex-wrap: wrap; gap: 0.25em 2ch; text-transform: uppercase; }
+		.footer-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+		.footer-links a:hover { color: var(--accent); }
+		.eof { color: var(--dim); }
+
+		.status-bar { position: sticky; bottom: 0; z-index: 60; width: 100%; background: var(--bg); }
+		.status-inner { max-width: 78ch; width: 100%; margin: 0 auto; padding: 0 2ch 0.7em; display: flex; flex-direction: column; gap: 0.35em; }
+		.status-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25em 2ch; }
+		.status-controls { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25em 2ch; }
+		.status-item {
+			appearance: none; border: 0; background: transparent; color: var(--muted);
+			font: inherit; padding: 0; text-decoration: none; cursor: pointer; white-space: nowrap;
+		}
+		a.status-item:hover, button.status-item:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+		.status-item[aria-current='true'] { color: var(--accent); font-weight: 700; cursor: default; }
+		.status-tty { color: var(--dim); white-space: nowrap; }
+
+		@media (max-width: 639px) {
+			.logo-desk, .art-desk { display: none; }
+			.logo-mob, .art-mob { display: block; }
+		}
+
+		@media (max-width: 600px) {
+			html { font-size: 12px; }
+			main { padding: 1.6em 1.5ch 2.2em; gap: 1.75em; }
+			.kv-row { grid-template-columns: 13ch 1fr; }
+			.meter-row { grid-template-columns: 12ch auto 1fr; gap: 0 0.8ch; }
+			.section-head .cmd-hint { display: none; }
+			.obra-row { grid-template-columns: 1fr; gap: 0.1em; }
+			.obra-perm, .tty-right, .status-tty { display: none; }
+			details.obra-more { padding-left: 0; }
+			.status-inner { padding: 0 1.5ch 0.65em; }
+			/* Tabela box-drawing compacta em 390px sem rolagem horizontal */
+			table.ascii-table tr { grid-template-columns: 1.25fr 0.9fr 1fr; }
+			table.ascii-table th.col-opt, table.ascii-table td.col-opt { display: none; }
+			table.ascii-table tr.t-rule td.col-opt { display: none; }
+			table.ascii-table th, table.ascii-table td { padding: 0.2em 0.8ch; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.crt-sweep, .boot-seq { display: none !important; }
+			.cursor { animation: none; opacity: 1; }
+			*, *::before, *::after { animation: none !important; transition: none !important; }
+		}
+	</style>
+</head>
+<body>
+	<a class="skip-link" href="#conteudo">[Ir para o conteúdo]</a>
+	<div class="boot-seq" data-boot-screen aria-hidden="true">
+		<div class="boot-inner">
+			<p class="boot-line c-acc">WHITEROOM SOFTWARE HOUSE</p>
+			<p class="boot-line"><span class="c-ok">[ OK ]</span> TraceFarm · rastreabilidade agrícola</p>
+			<p class="boot-line"><span class="c-ok">[ OK ]</span> Clipes · edição em timeline</p>
+			<p class="boot-line"><span class="c-ok">[ OK ]</span> PDE Solver Studio · simulação numérica</p>
+			<p class="boot-line"><span class="c-ok">[ OK ]</span> SETAC² 2026 · desktop interativo</p>
+			<p class="boot-line c-dim">&gt; abrindo obras... <span class="c-cyan">[esc: pular]</span></p>
+		</div>
+	</div>
+
+	<main id="conteudo">
+		<header class="site-header">
+			<div class="tty-meta" aria-hidden="true">
+				<span>WHITEROOM SOFTWARE HOUSE :: CONTATO</span>
+				<span class="tty-right">NOVOS PROJETOS &amp; TIME</span>
+			</div>
+
+			<a class="logo-link" href="index.html" aria-label="WhiteRoom Software House — voltar às obras">
+				<span class="sr-only">WhiteRoom Software House</span>
+<pre class="ascii-logo logo-desk" aria-hidden="true"><span class="grad-l0">██<span class="sh">╗</span>    ██<span class="sh">╗</span>██<span class="sh">╗</span>  ██<span class="sh">╗</span>██<span class="sh">╗</span>████████<span class="sh">╗</span>███████<span class="sh">╗</span>██████<span class="sh">╗</span>  ██████<span class="sh">╗</span>  ██████<span class="sh">╗</span> ███<span class="sh">╗</span>   ███<span class="sh">╗</span></span>
+<span class="grad-l1">██<span class="sh">║</span>    ██<span class="sh">║</span>██<span class="sh">║</span>  ██<span class="sh">║</span>██<span class="sh">║╚══</span>██<span class="sh">╔══╝</span>██<span class="sh">╔════╝</span>██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">╔═══</span>██<span class="sh">╗</span>██<span class="sh">╔═══</span>██<span class="sh">╗</span>████<span class="sh">╗</span> ████<span class="sh">║</span></span>
+<span class="grad-l2">██<span class="sh">║</span> █<span class="sh">╗</span> ██<span class="sh">║</span>███████<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>   █████<span class="sh">╗</span>  ██████<span class="sh">╔╝</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">╔</span>████<span class="sh">╔</span>██<span class="sh">║</span></span>
+<span class="grad-l3">██<span class="sh">║</span>███<span class="sh">╗</span>██<span class="sh">║</span>██<span class="sh">╔══</span>██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>   ██<span class="sh">╔══╝</span>  ██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">║╚</span>██<span class="sh">╔╝</span>██<span class="sh">║</span></span>
+<span class="grad-l4"><span class="sh">╚</span>███<span class="sh">╔</span>███<span class="sh">╔╝</span>██<span class="sh">║</span>  ██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>   ███████<span class="sh">╗</span>██<span class="sh">║</span>  ██<span class="sh">║╚</span>██████<span class="sh">╔╝╚</span>██████<span class="sh">╔╝</span>██<span class="sh">║</span> <span class="sh">╚═╝</span> ██<span class="sh">║</span></span>
+<span class="grad-l5"> <span class="sh">╚══╝╚══╝</span> <span class="sh">╚═╝</span>  <span class="sh">╚═╝╚═╝</span>   <span class="sh">╚═╝</span>   <span class="sh">╚══════╝╚═╝</span>  <span class="sh">╚═╝</span> <span class="sh">╚═════╝</span>  <span class="sh">╚═════╝</span> <span class="sh">╚═╝</span>     <span class="sh">╚═╝</span></span></pre>
+<pre class="ascii-logo logo-mob" aria-hidden="true"><span class="grad-l0">██<span class="sh">╗</span>    ██<span class="sh">╗</span>██<span class="sh">╗</span>  ██<span class="sh">╗</span>██<span class="sh">╗</span>████████<span class="sh">╗</span>███████<span class="sh">╗</span></span>
+<span class="grad-l1">██<span class="sh">║</span>    ██<span class="sh">║</span>██<span class="sh">║</span>  ██<span class="sh">║</span>██<span class="sh">║╚══</span>██<span class="sh">╔══╝</span>██<span class="sh">╔════╝</span></span>
+<span class="grad-l2">██<span class="sh">║</span> █<span class="sh">╗</span> ██<span class="sh">║</span>███████<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>   █████<span class="sh">╗</span>  </span>
+<span class="grad-l3">██<span class="sh">║</span>███<span class="sh">╗</span>██<span class="sh">║</span>██<span class="sh">╔══</span>██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>   ██<span class="sh">╔══╝</span>  </span>
+<span class="grad-l4"><span class="sh">╚</span>███<span class="sh">╔</span>███<span class="sh">╔╝</span>██<span class="sh">║</span>  ██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>   ███████<span class="sh">╗</span></span>
+<span class="grad-l5"> <span class="sh">╚══╝╚══╝</span> <span class="sh">╚═╝</span>  <span class="sh">╚═╝╚═╝</span>   <span class="sh">╚═╝</span>   <span class="sh">╚══════╝</span></span>
+<span class="grad-l0">██████<span class="sh">╗</span>  ██████<span class="sh">╗</span>  ██████<span class="sh">╗</span> ███<span class="sh">╗</span>   ███<span class="sh">╗</span></span>
+<span class="grad-l1">██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">╔═══</span>██<span class="sh">╗</span>██<span class="sh">╔═══</span>██<span class="sh">╗</span>████<span class="sh">╗</span> ████<span class="sh">║</span></span>
+<span class="grad-l2">██████<span class="sh">╔╝</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">╔</span>████<span class="sh">╔</span>██<span class="sh">║</span></span>
+<span class="grad-l3">██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">║╚</span>██<span class="sh">╔╝</span>██<span class="sh">║</span></span>
+<span class="grad-l4">██<span class="sh">║</span>  ██<span class="sh">║╚</span>██████<span class="sh">╔╝╚</span>██████<span class="sh">╔╝</span>██<span class="sh">║</span> <span class="sh">╚═╝</span> ██<span class="sh">║</span></span>
+<span class="grad-l5"><span class="sh">╚═╝</span>  <span class="sh">╚═╝</span> <span class="sh">╚═════╝</span>  <span class="sh">╚═════╝</span> <span class="sh">╚═╝</span>     <span class="sh">╚═╝</span></span></pre>
+			</a>
+
+			<div class="ch-rule-line" aria-hidden="true">══════════════════════════════════════════════════════════════════════════════</div>
+
+			<nav class="site-nav" aria-label="Navegação principal">
+				<a href="index.html">/obras</a>
+				<a href="obras/tracefarm.html">/obras/tracefarm</a>
+				<a href="contato.html" aria-current="page">[* /contato *]</a>
+				<a href="../contato/" data-ver-3d>galeria-3d -&gt;</a>
+			</nav>
+
+			<div class="ch-rule-line" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</div>
+
+			<div class="intro-block">
+				<h1 class="page-title">WhiteRoom <span class="sep" aria-hidden="true">::</span> Contato e Time</h1>
+				<p class="comment-line" data-type-once># Conversa direta com quem desenha, posiciona e programa o seu sistema.</p>
+			</div>
+		</header>
+
+		<!-- CANAIS -->
+		<section aria-labelledby="h-canais">
+			<h2 class="section-head" id="h-canais">
+				<span class="head-pre" aria-hidden="true">──</span>
+				<span class="head-label">Canais_Diretos</span>
+				<span class="head-rule" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</span>
+			</h2>
+
+			<div class="ascii-box">
+				<div class="box-top" aria-hidden="true">
+					<span>┌─</span><span class="box-title"> FALAR COM A WHITEROOM </span><span class="box-fill">──────────────────────────────────────────────────────────────────────────────</span><span>┐</span>
+				</div>
+				<div class="box-body">
+					<dl class="kv">
+						<div class="kv-row"><dt>Escopo</dt><dd>Sistemas web sob medida, sites de produto, design, marketing, SEO e experiências 3D interativas</dd></div>
+						<div class="kv-row"><dt>Status</dt><dd>Página de contato e time em preparação — canais definitivos entram no lançamento</dd></div>
+					</dl>
+				</div>
+				<div class="box-bot" aria-hidden="true">
+					<span>└</span><span class="box-fill">──────────────────────────────────────────────────────────────────────────────</span><span>┘</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- TIME -->
+		<section aria-labelledby="h-time">
+			<h2 class="section-head" id="h-time">
+				<span class="head-pre" aria-hidden="true">──</span>
+				<span class="head-label">Time</span>
+				<span class="head-rule" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</span>
+			</h2>
+
+			<ul class="plain-list">
+				<li><strong class="c-acc">Gustavo</strong> — WhiteRoom · GitHub e LinkedIn em preparação.</li>
+				<li><strong class="c-acc">Caio</strong> — WhiteRoom · autor do <span class="c-cyan">PDE Solver Studio</span> · <a class="inline-link" href="https://github.com/maiocacedo" target="_blank" rel="noopener noreferrer">github.com/maiocacedo -&gt;</a></li>
+			</ul>
+		</section>
+
+		<!-- COMO COMEÇAR -->
+		<section aria-labelledby="h-brief">
+			<h2 class="section-head" id="h-brief">
+				<span class="head-pre" aria-hidden="true">──</span>
+				<span class="head-label">Como_Comecar</span>
+				<span class="head-rule" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</span>
+			</h2>
+
+			<p class="prose">
+				Conte em poucas linhas qual problema o sistema precisa resolver, em que estágio o projeto está hoje e o prazo desejado. Respondemos direto com escopo e próximos passos claros.
+			</p>
+
+			<div class="action-row">
+				<a class="cta-link" href="obras/tracefarm.html">[ VER OBRA TRACEFARM -&gt; ]</a>
+				<a class="inline-link" href="index.html">[ &lt;- voltar às obras ]</a>
+			</div>
+		</section>
+
+		<!-- PROMPT INTERATIVO -->
+		<section aria-labelledby="h-terminal">
+			<h2 class="section-head" id="h-terminal">
+				<span class="head-pre" aria-hidden="true">──</span>
+				<span class="head-label">Navegar_por_Comando</span>
+				<span class="head-rule" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</span>
+			</h2>
+
+			<div class="ascii-box">
+				<div class="box-top" aria-hidden="true">
+					<span>┌─</span><span class="box-title"> PROMPT </span><span class="box-fill">──────────────────────────────────────────────────────────────────────────────</span><span>┐</span>
+				</div>
+				<div class="box-body">
+					<form class="prompt-form" data-terminal-form autocomplete="off">
+						<span class="prompt-prefix" aria-hidden="true">whiteroom:~/contato$</span>
+						<label class="sr-only" for="cmd-input">Digite um comando</label>
+						<span class="prompt-input-wrap">
+							<input id="cmd-input" class="prompt-input" type="text" placeholder="help | cd .. | cd tracefarm | tema | crt | 3d" spellcheck="false" />
+							<span class="cursor" aria-hidden="true">█</span>
+						</span>
+					</form>
+					<div class="cmd-shortcuts" aria-label="Atalhos">
+						<span aria-hidden="true">atalhos:</span>
+						<button type="button" class="cmd-btn" data-run-cmd="cd ..">[cd ..]</button>
+						<button type="button" class="cmd-btn" data-run-cmd="cd tracefarm">[cd tracefarm]</button>
+						<button type="button" class="cmd-btn" data-run-cmd="tema">[tema]</button>
+						<button type="button" class="cmd-btn" data-run-cmd="crt">[crt]</button>
+						<button type="button" class="cmd-btn" data-run-cmd="3d">[3d]</button>
+					</div>
+					<pre class="term-output" data-terminal-output aria-live="polite"></pre>
+				</div>
+				<div class="box-bot" aria-hidden="true">
+					<span>└</span><span class="box-fill">──────────────────────────────────────────────────────────────────────────────</span><span>┘</span>
+				</div>
+			</div>
+		</section>
+
+		<footer class="site-footer">
+			<div class="ch-rule-line" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</div>
+			<div class="footer-links">
+				<a href="../contato/" data-ver-3d>abrir galeria 3d</a>
+				<a href="index.html">/obras</a>
+				<a href="obras/tracefarm.html">/obras/tracefarm</a>
+			</div>
+			<p class="prose-muted">WhiteRoom Software House · Software, Design, Marketing e SEO.</p>
+			<div class="eof" aria-hidden="true">/* EOF */ <span class="cursor">█</span></div>
+		</footer>
+	</main>
+
+	<div class="status-bar" role="navigation" aria-label="Modo de visualização, tema e tela CRT">
+		<div class="status-inner">
+			<div class="ch-rule-line" aria-hidden="true">──────────────────────────────────────────────────────────────────────────────</div>
+			<div class="status-row">
+				<div class="status-controls">
+					<a class="status-item" href="../contato/" data-ver-3d>[ 3D ]</a>
+					<span class="status-item" aria-current="true">[*TERMINAL*]</span>
+					<button type="button" class="status-item" data-toggle-tema aria-label="Alternar tema escuro ou claro">[ tema:<span data-tema-label>escuro</span> ]</button>
+					<button type="button" class="status-item" data-toggle-crt aria-pressed="true" aria-label="Alternar filtro CRT">[ crt:<span data-crt-label>on</span> ]</button>
+				</div>
+				<span class="status-tty" aria-hidden="true">/contato</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="crt-layer" aria-hidden="true"></div>
+	<div class="crt-noise" aria-hidden="true"></div>
+	<div class="crt-sweep" aria-hidden="true"></div>
+	<script>
+		(function () {
+			var root = document.documentElement;
+			var CRT_KEY = 'wr_terminal_crt';
+			var CRT_EVT = 'wr:crt-change';
+			var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+			var bootTimer = 0;
+			function finishBoot() {
+				if (root.dataset.boot !== 'run') return;
+				clearTimeout(bootTimer);
+				root.dataset.boot = 'power';
+				setTimeout(function () { delete root.dataset.boot; }, 340);
+			}
+			function startBoot() {
+				if (reduced) return;
+				delete root.dataset.boot;
+				void root.offsetWidth;
+				root.dataset.boot = 'run';
+				clearTimeout(bootTimer);
+				bootTimer = setTimeout(finishBoot, 860);
+			}
+			if (root.dataset.boot === 'run') {
+				bootTimer = setTimeout(finishBoot, 860);
+				window.addEventListener('keydown', function (ev) {
+					if (ev.key === 'Escape' || ev.key === ' ' || ev.key === 'Enter') finishBoot();
+				}, { once: true });
+				var bs = document.querySelector('[data-boot-screen]');
+				if (bs) bs.addEventListener('click', finishBoot, { once: true });
+			}
+
+			function getTema() { return root.getAttribute('data-tema') === 'claro' ? 'claro' : 'escuro'; }
+			function syncTemaUI() {
+				var t = getTema();
+				document.querySelectorAll('[data-tema-label]').forEach(function (el) { el.textContent = t; });
+			}
+			function setTema(novo) {
+				var t = novo === 'claro' ? 'claro' : 'escuro';
+				root.setAttribute('data-tema', t);
+				try { localStorage.setItem('wr_terminal_tema', t); } catch (e) {}
+				syncTemaUI();
+				return t;
+			}
+
+			function getCrt() { return root.dataset.crt !== 'off'; }
+			function syncCrtUI() {
+				var on = getCrt();
+				document.querySelectorAll('[data-crt-label]').forEach(function (el) { el.textContent = on ? 'on' : 'off'; });
+				document.querySelectorAll('[data-toggle-crt]').forEach(function (btn) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+			}
+			function setCrt(next) {
+				var val = next === 'off' ? 'off' : 'on';
+				root.dataset.crt = val;
+				try { localStorage.setItem(CRT_KEY, val); } catch (e) {}
+				window.dispatchEvent(new Event(CRT_EVT));
+				return val;
+			}
+
+			syncTemaUI();
+			syncCrtUI();
+
+			document.querySelectorAll('[data-toggle-tema]').forEach(function (btn) {
+				btn.addEventListener('click', function () { setTema(getTema() === 'escuro' ? 'claro' : 'escuro'); });
+			});
+			document.querySelectorAll('[data-toggle-crt]').forEach(function (btn) {
+				btn.addEventListener('click', function () { setCrt(getCrt() ? 'off' : 'on'); });
+			});
+			window.addEventListener(CRT_EVT, syncCrtUI);
+			window.addEventListener('storage', function (ev) {
+				if (ev.key !== CRT_KEY && ev.key !== null) return;
+				try { if (ev.storageArea !== window.localStorage) return; } catch (e) { return; }
+				root.dataset.crt = ev.newValue === 'off' ? 'off' : 'on';
+				syncCrtUI();
+			});
+
+			var typeEl = document.querySelector('[data-type-once]');
+			if (typeEl && !reduced) {
+				var fullText = typeEl.textContent || '';
+				typeEl.setAttribute('aria-label', fullText);
+				var i = 0;
+				typeEl.textContent = '';
+				var spanTxt = document.createElement('span');
+				spanTxt.setAttribute('aria-hidden', 'true');
+				var cur = document.createElement('span');
+				cur.className = 'cursor';
+				cur.setAttribute('aria-hidden', 'true');
+				cur.textContent = '█';
+				typeEl.appendChild(spanTxt);
+				typeEl.appendChild(cur);
+				var timer = setInterval(function () {
+					i += 2;
+					spanTxt.textContent = fullText.slice(0, i);
+					if (i >= fullText.length) {
+						clearInterval(timer);
+						setTimeout(function () { cur.remove(); }, 1600);
+					}
+				}, 16);
+			}
+
+			var form = document.querySelector('[data-terminal-form]');
+			var input = document.getElementById('cmd-input');
+			var out = document.querySelector('[data-terminal-output]');
+			function printOut(text, isErr) {
+				if (!out) return;
+				out.classList.toggle('is-err', !!isErr);
+				out.textContent = text;
+			}
+
+			function go3D(ev) {
+				if (location.protocol === 'file:') {
+					if (ev) ev.preventDefault();
+					printOut('No site publicado, abre a galeria 3D (../contato/).');
+					if (out) out.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+					return;
+				}
+				location.href = '../contato/';
+			}
+			document.querySelectorAll('[data-ver-3d]').forEach(function (a) { a.addEventListener('click', go3D); });
+
+			function runCommand(raw) {
+				var cmd = (raw || '').trim().toLowerCase();
+				if (!cmd) return;
+				if (cmd === 'help' || cmd === '?') { printOut('COMANDOS: help | ls | cd .. / home | cd tracefarm | whoami | tema [claro|escuro] | crt [on|off] | 3d | clear'); return; }
+				if (cmd === 'ls') { printOut('contato.html [atual]  index.html  obras/tracefarm.html'); return; }
+				if (cmd === 'cd ..' || cmd === 'cd home' || cmd === 'cd /' || cmd === 'home') { location.href = 'index.html'; return; }
+				if (cmd === 'cd tracefarm' || cmd === 'tracefarm') { location.href = 'obras/tracefarm.html'; return; }
+				if (cmd === 'whoami') { printOut('WhiteRoom Software House · Gustavo, Caio e equipe'); return; }
+				if (cmd === 'tema') { printOut('Tema alterado para: ' + setTema(getTema() === 'escuro' ? 'claro' : 'escuro') + '.'); return; }
+				if (cmd === 'tema claro' || cmd === 'claro') { setTema('claro'); printOut('Tema alterado para: claro.'); return; }
+				if (cmd === 'tema escuro' || cmd === 'escuro') { setTema('escuro'); printOut('Tema alterado para: escuro.'); return; }
+				if (cmd === 'crt') { printOut('Filtro CRT: ' + setCrt(getCrt() ? 'off' : 'on') + '.'); return; }
+				if (cmd === 'crt on') { setCrt('on'); printOut('Filtro CRT: on.'); return; }
+				if (cmd === 'crt off') { setCrt('off'); printOut('Filtro CRT: off.'); return; }
+				if (cmd === 'boot') { startBoot(); return; }
+				if (cmd === '3d' || cmd === 'quarto' || cmd === 'ver em 3d') { go3D(); return; }
+				if (cmd === 'clear' || cmd === 'cls') { printOut(''); return; }
+				printOut('Comando não reconhecido: "' + raw.trim() + '". Digite "help".', true);
+			}
+
+			if (form && input) {
+				form.addEventListener('submit', function (ev) {
+					ev.preventDefault();
+					runCommand(input.value);
+					input.value = '';
+				});
+			}
+			document.querySelectorAll('[data-run-cmd]').forEach(function (btn) {
+				btn.addEventListener('click', function () { runCommand(btn.getAttribute('data-run-cmd')); });
+			});
+		})();
+	</script>
+</body>
+</html>

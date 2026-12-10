@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/navbar.BqMvs8qc.js","_astro/caminho.BGSizDi7.js","_astro/rotas.Dodm6Mr0.js"])))=>i.map(i=>d[i]);
+import{n as e,o as t}from"./rotas.Dodm6Mr0.js";e(),t(()=>import(`./navbar.BqMvs8qc.js`).then(e=>e.iniciarNavbar()),__vite__mapDeps([0,1,2]));
