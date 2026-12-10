@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { comBase } from '../rotas/caminho';
 import { smootherstep } from './camera';
 import type { EstadoLuz } from './luz';
 import { PORTA_ALTURA, PORTA_LARGURA } from './parametros';
@@ -47,8 +48,9 @@ export function acionarDestinoPortaContato(): void {
 	if (ganchoPortaGlobal?.() === true) return;
 	const rotas = (window as Window & { __wrRotas?: { navegarPara?: (url: string) => void } })
 		.__wrRotas;
-	if (rotas?.navegarPara) rotas.navegarPara('/contato/');
-	else window.location.assign('/contato/');
+	const urlContato = comBase('/contato/');
+	if (rotas?.navegarPara) rotas.navegarPara(urlContato);
+	else window.location.assign(urlContato);
 }
 
 function criarTexCanvas(

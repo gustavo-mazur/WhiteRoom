@@ -1,3 +1,4 @@
+import { comBase } from '../rotas/caminho';
 import type { AlvoNavbarId } from './ponte-quarto';
 
 export interface FolhaMovelApi {
@@ -154,10 +155,11 @@ export function criarFolhaMovel(
 		);
 	});
 
-	const hrefSimples = lS.getAttribute('href') || '/?simples=1';
+	const hrefSimples = lS.getAttribute('href') || comBase('/simples/');
+	const hrefContato = comBase('/contato/');
 	pnl.insertAdjacentHTML(
 		'beforeend',
-		`<div class="wmf-foot"><a href="/contato/" data-folha-contato>Contato</a><a href="${hrefSimples}" data-folha-simples>Versão simples</a></div>`,
+		`<div class="wmf-foot"><a href="${hrefContato}" data-folha-contato>Contato</a><a href="${hrefSimples}" data-folha-simples>Versão simples</a></div>`,
 	);
 
 	const btnX = pnl.querySelector<HTMLButtonElement>('[data-folha-fechar]')!;
@@ -180,7 +182,7 @@ export function criarFolhaMovel(
 	btnX.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fechar(true); });
 	aContato.addEventListener('click', (e) => {
 		if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		escolher('porta', aContato.getAttribute('href') || '/contato/', e, true);
+		escolher('porta', aContato.getAttribute('href') || hrefContato, e, true);
 	});
 	aSimples.addEventListener('click', () => { fechar(false); });
 

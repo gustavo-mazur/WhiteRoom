@@ -4,6 +4,7 @@ import ExposicaoCasca from '../../components/ExposicaoCasca.astro';
 import ExposicaoTraceFarm from '../../components/tracefarm/ExposicaoTraceFarm.astro';
 import { OBRAS_LANCAMENTO, type ObraPublicada } from '../../data/obras';
 import Base from '../../layouts/Base.astro';
+import { comBase } from '../../scripts/rotas/caminho';
 
 export function getStaticPaths() {
 	return OBRAS_LANCAMENTO.map((obra) => ({
@@ -26,7 +27,7 @@ const ehTraceFarm = obra.id === 'tracefarm';
 			<link
 				slot="head"
 				rel="stylesheet"
-				href="/assets/tracefarm/tracefarm-produto.css"
+				href={comBase('/assets/tracefarm/tracefarm-produto.css')}
 				data-tf-css="1"
 			/>
 		)

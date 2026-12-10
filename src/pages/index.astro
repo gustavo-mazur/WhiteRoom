@@ -2,6 +2,7 @@
 import Splash from '../components/Splash.astro';
 import { OBRAS_LANCAMENTO } from '../data/obras';
 import Base from '../layouts/Base.astro';
+import { comBase } from '../scripts/rotas/caminho';
 ---
 
 <Base titulo="WhiteRoom Software House" descricao="Portfólio da WhiteRoom Software House.">
@@ -30,7 +31,7 @@ import Base from '../layouts/Base.astro';
 
 		<p class="mt-12">
 			<a
-				href="/contato/"
+				href={comBase('/contato/')}
 				data-porta-contato-link="1"
 				aria-label="Porta Contato — abrir página de contato"
 				class="wr-nav-item border border-parede px-4"

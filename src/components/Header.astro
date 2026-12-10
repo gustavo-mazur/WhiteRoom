@@ -1,15 +1,18 @@
 ---
 import { OBRAS_LANCAMENTO } from '../data/obras';
-import { normalizarCaminho } from '../scripts/rotas/caminho';
+import { comBase, normalizarCaminho } from '../scripts/rotas/caminho';
 import { LOGO_HEADER_SVG } from '../scripts/splash/logo';
 
 const rota = normalizarCaminho(Astro.url.pathname);
+const urlHome = comBase('/');
+const urlContato = comBase('/contato/');
+const urlSimples = comBase('/simples/');
 ---
 
 <header class="relative z-30 h-16 border-b border-parede bg-papel">
 	<div class="mx-auto flex h-full max-w-5xl items-center justify-between gap-4 px-6">
 		<a
-			href="/"
+			href={urlHome}
 			aria-current={rota === '/' ? 'page' : undefined}
 			class="inline-flex items-center gap-3 rounded-sm text-carbono no-underline"
 		>
@@ -40,7 +43,7 @@ const rota = normalizarCaminho(Astro.url.pathname);
 							))
 						}
 						<li class="wc">
-							<a href="/contato/" data-menu-contato data-altura-mundo="0.1" data-y-mundo="0.275" aria-current={rota === '/contato/' ? 'page' : undefined} class="wi">
+							<a href={urlContato} data-menu-contato data-altura-mundo="0.1" data-y-mundo="0.275" aria-current={rota === '/contato/' ? 'page' : undefined} class="wi">
 								<span class="wd" aria-hidden="true"></span><span>Contato</span>
 							</a>
 						</li>
@@ -48,11 +51,11 @@ const rota = normalizarCaminho(Astro.url.pathname);
 				</div>
 			</details>
 
-			<a href="/contato/" data-navbar-contato aria-current={rota === '/contato/' ? 'page' : undefined} class="wt wtc">Contato</a>
+			<a href={urlContato} data-navbar-contato aria-current={rota === '/contato/' ? 'page' : undefined} class="wt wtc">Contato</a>
 			<button type="button" data-nav-voltar data-visivel="0" tabindex="-1" aria-hidden="true" aria-label="Voltar ao Quarto" class="wv">
 				<span class="wo" aria-hidden="true"></span><span>Voltar</span>
 			</button>
-			<a href="/?simples=1" data-wr-slot-simples class="ws">Versão simples</a>
+			<a href={urlSimples} data-wr-slot-simples class="ws">Versão simples</a>
 			<div data-navbar-idioma="fase-6" hidden></div>
 		</nav>
 	</div>

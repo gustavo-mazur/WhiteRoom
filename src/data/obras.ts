@@ -1,5 +1,6 @@
 import { COMPOSICAO_C } from '../scripts/quarto/vitrines/composicao';
 import { MAPA_ESPECIFICACOES_OBRAS, type IdObra, type TipoVitrine } from '../scripts/quarto/vitrines/medidas';
+import { comBase } from '../scripts/rotas/caminho';
 
 export interface ObraPublicada {
 	readonly id: IdObra;
@@ -27,12 +28,12 @@ export const OBRAS_LANCAMENTO: readonly ObraPublicada[] = baseLancamento.map((ob
 		nome: obra.nome,
 		subtitulo: obra.subtitulo,
 		tipo: obra.tipo,
-		url: `/obras/${obra.id}/`,
+		url: comBase(`/obras/${obra.id}/`),
 		tituloPagina: `${obra.nome} — WhiteRoom`,
 		descricaoPagina: `Exposição da Obra ${obra.nome} na WhiteRoom Software House.`,
 		proximaId: proxima.id,
 		proximaNome: proxima.nome,
-		proximaUrl: `/obras/${proxima.id}/`,
+		proximaUrl: comBase(`/obras/${proxima.id}/`),
 	};
 });
 

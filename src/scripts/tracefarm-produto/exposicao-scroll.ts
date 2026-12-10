@@ -13,7 +13,9 @@ const smooth = (x: number): number => {
 };
 const easeOut = (x: number): number => 1 - Math.pow(1 - clamp(x), 3);
 
-export const URL_CSS_TRACEFARM = '/assets/tracefarm/tracefarm-produto.css';
+import { comBase } from '../rotas/caminho';
+
+export const URL_CSS_TRACEFARM = comBase('/assets/tracefarm/tracefarm-produto.css');
 
 export function garantirCssTraceFarm(): Promise<void> {
 	const existente = document.querySelector<HTMLLinkElement>('link[data-tf-css="1"]');

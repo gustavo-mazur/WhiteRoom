@@ -3,7 +3,7 @@ import { obterModoQuartoAtivo } from '../quarto/modo-quarto';
 import { JANELA_ALTURA, JANELA_LARGURA, PORTA_ALTURA, PORTA_LARGURA } from '../quarto/parametros';
 import { U_POR_METRO, Y_PISO_MUNDO, type IdObra } from '../quarto/vitrines/medidas';
 import type { InstanciaQuarto } from '../quarto/quarto';
-import { ehRotaQuarto, limparOpacidade, obterMain } from '../rotas/caminho';
+import { comBase, ehRotaQuarto, limparOpacidade, obterMain } from '../rotas/caminho';
 import { pausarQuarto } from '../rotas/palco-ciclo';
 import type { ContextoPassagem, ControlePassagem } from '../rotas/tipos';
 import { garantirCssTraceFarm } from './exposicao-scroll';
@@ -221,7 +221,9 @@ function capturarProjecoesQuarto(quarto: InstanciaQuarto, w: number, h: number):
 		shadowContours.push(pts);
 	}
 
-	const headerBrand = document.querySelector<HTMLElement>('body > header a[href="/"]');
+	const headerBrand =
+		document.querySelector<HTMLElement>(`body > header a[href="${comBase('/')}"]`) ??
+		document.querySelector<HTMLElement>('body > header > div > a');
 	const br = headerBrand?.getBoundingClientRect();
 	const wrBrandRect =
 		br && br.width > 10
@@ -1088,7 +1090,7 @@ export function iniciarPassagemTraceFarm(ctx: ContextoPassagem): ControlePassage
 		btnAbortar.addEventListener('click', () => {
 			if (cancelado) return;
 			if (window.history.length > 1) window.history.back();
-			else window.__wrRotas?.navegarPara('/');
+			else window.__wrRotas?.navegarPara(comBase('/'));
 		});
 
 		const stateObj = { t: indoParaTrace ? 0 : 1 };

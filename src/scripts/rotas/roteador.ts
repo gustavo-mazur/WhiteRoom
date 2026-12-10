@@ -1,5 +1,6 @@
 import {
 	assinaturaModoEspecial,
+	comBase,
 	ehCaminhoForaDoRoteador,
 	ehEstadoInternoQuarto,
 	ehRotaQuarto,
@@ -131,7 +132,7 @@ function criar404Fallback(pathname: string): HTMLElement {
 	const m = document.createElement('main');
 	m.id = 'wr-conteudo';
 	m.dataset.wrPagina = '404';
-	m.innerHTML = '<h1 tabindex="-1">Página não encontrada</h1><code data-wr-caminho-404></code><a href="/" data-voltar-quarto="1">Voltar ao Quarto</a>';
+	m.innerHTML = `<h1 tabindex="-1">Página não encontrada</h1><code data-wr-caminho-404></code><a href="${comBase('/')}" data-voltar-quarto="1">Voltar ao Quarto</a>`;
 	m.querySelector('code')!.textContent = pathname;
 	return m;
 }
@@ -286,7 +287,7 @@ export function criarRoteador(): Roteador {
 
 	const carregarDocumento404 = async (pathname: string, signal: AbortSignal): Promise<PaginaExtraida> => {
 		try {
-			const res = await fetch('/404.html', { signal });
+			const res = await fetch(comBase('/404.html'), { signal });
 			if (res.ok) {
 				const html = await res.text();
 				if (signal.aborted) throw abortErr();
@@ -534,7 +535,7 @@ export function criarRoteador(): Roteador {
 				if (mesmaOrigem(u) && ehRotaQuarto(u.pathname)) return void silenciarNav(navApi?.back?.());
 			} catch {}
 		}
-		navegarPara('/');
+		navegarPara(comBase('/'));
 	};
 
 	const entrarNaObra = (id: IdObra): void => navegarPara(urlParaObra(id));
