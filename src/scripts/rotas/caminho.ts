@@ -58,7 +58,7 @@ export function ehCaminhoForaDoRoteador(pathname: string): boolean {
 	const bruto = (pathname || '/').replace(/\/+/g, '/');
 	if (BASE_BRUTA && bruto !== BASE_BRUTA && !bruto.startsWith(`${BASE_BRUTA}/`)) return true;
 	const s = normalizarCaminho(pathname);
-	if (s.startsWith('/prototipo-t1/')) return true;
+	if (s.startsWith('/prototipo-t1/') || s.startsWith('/simples/')) return true;
 	return !s.endsWith('.html') && RE_EXT.test(s.replace(/\/$/, ''));
 }
 

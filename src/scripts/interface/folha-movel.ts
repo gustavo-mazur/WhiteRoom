@@ -155,7 +155,7 @@ export function criarFolhaMovel(
 		);
 	});
 
-	const hrefSimples = lS.getAttribute('href') || comBase('/?simples=1');
+	const hrefSimples = lS.getAttribute('href') || comBase('/simples/');
 	const hrefContato = comBase('/contato/');
 	pnl.insertAdjacentHTML(
 		'beforeend',
